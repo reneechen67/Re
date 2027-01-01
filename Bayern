@@ -1,0 +1,1475 @@
+Hier ist der **komplette Code** noch einmal übersichtlich zum direkten Kopieren – aufgeteilt in die **einfache 1-Datei-App** (für GitHub Pages / Acode) und das **vollständige Android-APK-Projekt** (für GitHub Actions).
+
+---
+
+## Variante 1: Der schnellste Weg (nur 1 Datei: `index.html`)
+*Ideal für das Handy: Auf GitHub als `index.html` speichern, unter **Settings → Pages** aktivieren und in Chrome per **⋮ → „Zum Startbildschirm hinzufügen“** wie eine App installieren.*
+
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#DC052D" />
+  <title>FC Bayern Live &amp; TV (DACH)</title>
+  <style>
+    :root {
+      --red: #DC052D;
+      --dark-red: #A6001E;
+      --blue: #0066B2;
+      --green: #1B8A3D;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1A1D21;
+      --muted: #667085;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 72px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--red); color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    header small { font-size: 11px; opacity: 0.9; display: block; margin-top: 2px; }
+    .btn-refresh {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+
+    .container { padding: 12px; max-width: 720px; margin: 0 auto; }
+
+    .cl-banner {
+      background: linear-gradient(135deg, #0A1E40, #003A70);
+      color: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(10,30,64,0.25);
+    }
+    .cl-banner-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cl-banner-head strong { font-size: 14px; }
+    .cl-banner button {
+      background: rgba(255,255,255,0.18); border: none; color: #8FD3FF;
+      padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .cl-mini-row {
+      display: flex; justify-content: space-between; font-size: 12px;
+      padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .cl-mini-row.fcb { color: #FFD54F; font-weight: 700; }
+
+    .filter-card {
+      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .filter-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid #D0D5DD; background: #fff; color: var(--text);
+      padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--red); color: #fff; border-color: var(--red); }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding-top: 4px; }
+
+    .match-card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.07);
+    }
+    .match-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+    .badge-bl1 { background: rgba(220,5,45,0.12); color: var(--dark-red); }
+    .badge-ucl { background: rgba(0,102,178,0.12); color: var(--blue); }
+    .badge-dfb { background: rgba(27,138,61,0.12); color: var(--green); }
+    .badge-live { background: var(--green); color: #fff; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .kickoff { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .teams-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .teams { flex: 1; font-size: 15px; line-height: 1.45; }
+    .fcb-name { font-weight: 800; color: #000; }
+    .score-box {
+      background: #F0F2F5; padding: 7px 12px; border-radius: 8px;
+      font-size: 18px; font-weight: 800; min-width: 64px; text-align: center;
+    }
+    .score-box.live { background: rgba(27,138,61,0.14); color: var(--green); }
+
+    .tv-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid #EFEFEF; font-size: 12px; line-height: 1.5;
+    }
+    .tv-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .tv-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .table-tabs { display: flex; background: #fff; border-radius: 10px; overflow: hidden; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .table-tabs button {
+      flex: 1; padding: 12px; border: none; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .table-tabs button.active { color: var(--red); border-bottom-color: var(--red); }
+
+    .live-strip {
+      background: var(--green); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 6px 12px; border-radius: 8px; margin-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 12.5px; }
+    th { background: #E9ECEF; text-align: left; padding: 9px 6px; font-size: 11.5px; }
+    td { padding: 9px 6px; border-bottom: 1px solid #F0F0F0; }
+    tr.fcb-row { background: rgba(220,5,45,0.11); font-weight: 700; color: var(--dark-red); }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 58px;
+      background: #fff; border-top: 1px solid #E5E7EB; display: flex; z-index: 30;
+    }
+    nav.bottom-nav button {
+      flex: 1; border: none; background: none; font-size: 12px; font-weight: 700;
+      color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    nav.bottom-nav button.active { color: var(--red); }
+    .loading, .error { text-align: center; padding: 30px 16px; color: var(--muted); }
+    .error { color: #B42318; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>FC Bayern • Live &amp; TV</h1>
+    <small id="statusText">Lade Daten...</small>
+  </div>
+  <button class="btn-refresh" onclick="loadAllData()">↻ Neu</button>
+</header>
+
+<div class="container" id="app">
+  <div class="loading">Lade Spielplan, Sender &amp; Live-Tabellen...</div>
+</div>
+
+<nav class="bottom-nav">
+  <button id="navMatches" class="active" onclick="switchTab('matches')">
+    <span style="font-size:18px">⚽</span>
+    <span>Spiele &amp; TV</span>
+  </button>
+  <button id="navTables" onclick="switchTab('tables')">
+    <span style="font-size:18px">📊</span>
+    <span>Live-Tabellen</span>
+  </button>
+</nav>
+
+<script>
+const BASE = "https://api.openligadb.de";
+let state = {
+  tab: "matches",
+  country: "ALL",
+  compFilter: "ALL",
+  tableComp: "bl1",
+  showPast: false,
+  matches: [],
+  blTable: [],
+  uclTable: [],
+  blLive: false,
+  uclLive: false,
+  hasActiveCl: false,
+  activeClMatch: null,
+  lastUpdated: "",
+  error: null
+};
+
+function getSeasonYear() {
+  const now = new Date();
+  return (now.getMonth() + 1) >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+}
+
+function isBayern(name, id) {
+  if (id === 40) return true;
+  const l = (name || "").toLowerCase();
+  return l.includes("bayern") && (l.includes("münchen") || l.includes("munich"));
+}
+
+function resolveTV(comp, kickoffDate, groupName) {
+  const berlinParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+  }).formatToParts(kickoffDate);
+  const getPart = (t) => (berlinParts.find(p => p.type === t) || {}).value || "";
+  const day = getPart("weekday");
+  const hh = parseInt(getPart("hour"), 10) || 0;
+  const mm = parseInt(getPart("minute"), 10) || 0;
+  const timeVal = hh * 60 + mm;
+  const isFinal = (groupName || "").toLowerCase().includes("finale");
+
+  if (comp === "bl1") {
+    if (day === "Sun") {
+      return { de: "DAZN", ch: "DAZN", at: "DAZN", note: "Sonntagsspiele exklusiv bei DAZN" };
+    }
+    if (day === "Sat" && timeVal >= 900 && timeVal <= 990) {
+      return {
+        de: "Einzelspiel: Sky Sport / WOW • Konferenz: DAZN",
+        ch: "Einzelspiel: Sky Sport • Konferenz: DAZN",
+        at: "Einzelspiel: Sky Sport Austria • Konferenz: DAZN"
+      };
+    }
+    return {
+      de: "Sky Sport / WOW (ggf. Sat.1 bei Eröffnung/Relegation)",
+      ch: "Sky Sport (CH)",
+      at: "Sky Sport Austria"
+    };
+  }
+
+  if (comp === "ucl") {
+    if (isFinal) {
+      return {
+        de: "DAZN, ZDF (Free-TV)",
+        ch: "blue Sport, SRF zwei (Free-TV)",
+        at: "Sky Sport Austria, ServusTV / ORF"
+      };
+    }
+    if (day === "Tue") {
+      return {
+        de: "DAZN oder Amazon Prime Video (Di-Topspiel)",
+        ch: "blue Sport • SRF zwei (falls Free-TV-Pick)",
+        at: "Sky Sport Austria • ServusTV/ORF (falls Pick)",
+        note: "Amazon zeigt dienstags 1 Topspiel exklusiv, alle übrigen DAZN"
+      };
+    }
+    return {
+      de: "DAZN",
+      ch: "blue Sport • SRF zwei (falls Free-TV-Pick)",
+      at: "Sky Sport Austria oder Canal+ (Mi-Topspiel)",
+      note: "In AT läuft 1 Mittwochsspiel exklusiv bei Canal+"
+    };
+  }
+
+  return {
+    de: "Sky Sport / RTL+ (Free-TV je nach Wahl: ARD/ZDF/RTL)",
+    ch: "Sky Sport (CH) / RTL+ / OneFootball",
+    at: "Sky Sport Austria / RTL+ (ARD/ZDF/RTL je nach Empfang)"
+  };
+}
+
+function parseMatches(arr, comp) {
+  const now = Date.now();
+  const list = [];
+  let anyLive = false;
+
+  for (const m of (arr || [])) {
+    const t1 = m.team1 || m.Team1 || {};
+    const t2 = m.team2 || m.Team2 || {};
+    const t1Name = t1.teamName || t1.TeamName || "";
+    const t2Name = t2.teamName || t2.TeamName || "";
+    const t1Id = t1.teamId || t1.TeamId || 0;
+    const t2Id = t2.teamId || t2.TeamId || 0;
+
+    const isFinished = Boolean(m.matchIsFinished ?? m.MatchIsFinished);
+    const utcStr = m.matchDateTimeUTC || m.MatchDateTimeUTC || "";
+    const kickoff = utcStr ? new Date(utcStr) : new Date(0);
+    const koMs = kickoff.getTime();
+
+    const isLive = !isFinished && koMs > 0 && now >= koMs && now <= koMs + 150 * 60 * 1000;
+    if (isLive) anyLive = true;
+
+    if (!isBayern(t1Name, t1Id) && !isBayern(t2Name, t2Id)) continue;
+
+    const grp = m.group || m.Group || {};
+    const groupName = grp.groupName || grp.GroupName || "";
+
+    const results = m.matchResults || m.MatchResults || [];
+    let s1 = null, s2 = null;
+    if (results.length > 0) {
+      const finalObj = results.find(r => (r.resultTypeID ?? r.ResultTypeID) === 2) || results[results.length - 1];
+      s1 = finalObj.pointsTeam1 ?? finalObj.PointsTeam1 ?? null;
+      s2 = finalObj.pointsTeam2 ?? finalObj.PointsTeam2 ?? null;
+    }
+
+    list.push({
+      id: m.matchID || m.MatchID,
+      comp,
+      compLabel: comp === "bl1" ? "Bundesliga" : comp === "ucl" ? "Champions League" : "DFB-Pokal",
+      groupName,
+      kickoff,
+      home: t1Name,
+      away: t2Name,
+      homeScore: (isFinished || isLive) ? s1 : null,
+      awayScore: (isFinished || isLive) ? s2 : null,
+      isFinished,
+      isLive,
+      tv: resolveTV(comp, kickoff, groupName)
+    });
+  }
+  return { list, anyLive };
+}
+
+async function fetchJson(url, fallback = []) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return fallback;
+    return await res.json();
+  } catch {
+    return fallback;
+  }
+}
+
+async function loadAllData() {
+  const season = getSeasonYear();
+  try {
+    const [blRaw, uclRaw, dfbRaw, blTable, uclTable] = await Promise.all([
+      fetchJson(`${BASE}/getmatchdata/bl1/${season}`),
+      fetchJson(`${BASE}/getmatchdata/ucl/${season}`),
+      fetchJson(`${BASE}/getmatchdata/dfb/${season}`),
+      fetchJson(`${BASE}/getbltable/bl1/${season}`),
+      fetchJson(`${BASE}/getbltable/ucl/${season}`)
+    ]);
+
+    const bl = parseMatches(blRaw, "bl1");
+    const ucl = parseMatches(uclRaw, "ucl");
+    const dfb = parseMatches(dfbRaw, "dfb");
+
+    const now = Date.now();
+    const activeCl = ucl.list.find(m => {
+      const diffHours = (m.kickoff.getTime() - now) / 3600000;
+      return m.isLive || (diffHours >= -24 && diffHours <= 48);
+    }) || null;
+
+    state.matches = [...bl.list, ...ucl.list, ...dfb.list].sort((a, b) => a.kickoff - b.kickoff);
+    state.blTable = Array.isArray(blTable) ? blTable : [];
+    state.uclTable = Array.isArray(uclTable) ? uclTable : [];
+    state.blLive = bl.anyLive;
+    state.uclLive = ucl.anyLive;
+    state.activeClMatch = activeCl;
+    state.hasActiveCl = Boolean(activeCl) || ucl.anyLive;
+    state.error = null;
+    state.lastUpdated = new Date().toLocaleTimeString("de-DE");
+  } catch (e) {
+    state.error = "Netzwerkfehler beim Laden der OpenLigaDB-Daten.";
+  }
+  render();
+}
+
+function switchTab(t) {
+  state.tab = t;
+  document.getElementById("navMatches").classList.toggle("active", t === "matches");
+  document.getElementById("navTables").classList.toggle("active", t === "tables");
+  render();
+}
+
+function openClTable() {
+  state.tableComp = "ucl";
+  switchTab("tables");
+}
+
+function formatDate(d) {
+  if (!d || d.getTime() === 0) return "Termin offen";
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  }).format(d) + " Uhr";
+}
+
+function render() {
+  const statusEl = document.getElementById("statusText");
+  const isAnyLive = state.blLive || state.uclLive || state.matches.some(m => m.isLive);
+  statusEl.textContent = state.lastUpdated
+    ? `Stand: ${state.lastUpdated} Uhr${isAnyLive ? " • LIVE-MODUS (Auto-Update 30s)" : ""}`
+    : "Lade Daten...";
+
+  const app = document.getElementById("app");
+  if (state.error && state.matches.length === 0) {
+    app.innerHTML = `<div class="error">${state.error}</div>`;
+    return;
+  }
+
+  if (state.tab === "matches") {
+    let html = "";
+
+    if (state.hasActiveCl && state.uclTable.length > 0) {
+      const fcbIdx = state.uclTable.findIndex(r => isBayern(r.teamName, r.teamInfoId));
+      const fcb = fcbIdx >= 0 ? state.uclTable[fcbIdx] : null;
+      html += `<div class="cl-banner">
+        <div class="cl-banner-head">
+          <strong>${state.uclLive ? "🔴 LIVE: Champions-League-Pflichtspiel" : "⭐ Champions-League-Spieltag aktiv"}</strong>
+          <button onclick="openClTable()">Zur Tabelle →</button>
+        </div>
+        ${fcb ? `<div style="font-size:13px;margin-bottom:6px">FC Bayern: Platz ${fcbIdx + 1} • ${fcb.points} Pkt (${fcb.matches} Sp., TD ${fcb.goalDiff >= 0 ? "+" : ""}${fcb.goalDiff})</div>` : ""}
+        ${state.uclTable.slice(0, 4).map((r, i) => {
+          const isFcb = isBayern(r.teamName, r.teamInfoId);
+          return `<div class="cl-mini-row ${isFcb ? "fcb" : ""}">
+            <span>${i + 1}. ${r.shortName || r.teamName}</span>
+            <span>${r.points} Pkt (${r.goals}:${r.opponentGoals})</span>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    html += `<div class="filter-card">
+      <div class="filter-label">TV-Sender Region</div>
+      <div class="chips">
+        ${[["ALL","DACH (Alle)"],["DE","🇩🇪 DE"],["CH","🇨🇭 CH"],["AT","🇦🇹 AT"]].map(([k,lbl]) =>
+          `<button class="chip ${state.country===k?"active":""}" onclick="state.country='${k}';render()">${lbl}</button>`
+        ).join("")}
+      </div>
+      <div class="filter-label">Wettbewerb</div>
+      <div class="chips">
+        ${[["ALL","Alle"],["bl1","Bundesliga"],["ucl","Champions League"],["dfb","DFB-Pokal"]].map(([k,lbl]) =>
+          `<button class="chip ${state.compFilter===k?"active":""}" onclick="state.compFilter='${k}';render()">${lbl}</button>`
+        ).join("")}
+      </div>
+      <div class="toggle-row">
+        <span>Auch beendete Spiele anzeigen</span>
+        <input type="checkbox" ${state.showPast?"checked":""} onchange="state.showPast=this.checked;render()" style="transform:scale(1.25)">
+      </div>
+    </div>`;
+
+    const visible = state.matches.filter(m => {
+      const cOk = state.compFilter === "ALL" || m.comp === state.compFilter;
+      const tOk = state.showPast ? true : (!m.isFinished || m.isLive);
+      return cOk && tOk;
+    });
+
+    if (visible.length === 0) {
+      html += `<div class="loading">Keine anstehenden Spiele gefunden. Aktiviere ggf. „Auch beendete Spiele anzeigen“.</div>`;
+    } else {
+      for (const m of visible) {
+        const badgeCls = m.comp === "bl1" ? "badge-bl1" : m.comp === "ucl" ? "badge-ucl" : "badge-dfb";
+        const scoreHtml = (m.homeScore !== null && m.awayScore !== null)
+          ? `<div class="score-box ${m.isLive ? "live" : ""}">${m.homeScore} : ${m.awayScore}</div>`
+          : `<div style="color:#667085;font-weight:700">vs.</div>`;
+
+        let tvLines = "";
+        if (state.country === "ALL" || state.country === "DE") tvLines += `<div><strong>🇩🇪 DE:</strong> ${m.tv.de}</div>`;
+        if (state.country === "ALL" || state.country === "CH") tvLines += `<div><strong>🇨🇭 CH:</strong> ${m.tv.ch}</div>`;
+        if (state.country === "ALL" || state.country === "AT") tvLines += `<div><strong>🇦🇹 AT:</strong> ${m.tv.at}</div>`;
+        if (m.tv.note) tvLines += `<div class="tv-note">ℹ️ ${m.tv.note}</div>`;
+
+        html += `<div class="match-card">
+          <div class="match-top">
+            <span class="badge ${badgeCls}">${m.compLabel} • ${m.groupName}</span>
+            ${m.isLive ? `<span class="badge badge-live">LIVE</span>` : (m.isFinished ? `<span style="font-size:11px;color:#667085">Beendet</span>` : "")}
+          </div>
+          <div class="kickoff">${formatDate(m.kickoff)}</div>
+          <div class="teams-row">
+            <div class="teams">
+              <div class="${isBayern(m.home, 0) ? "fcb-name" : ""}">${m.home}</div>
+              <div class="${isBayern(m.away, 0) ? "fcb-name" : ""}">${m.away}</div>
+            </div>
+            ${scoreHtml}
+          </div>
+          <div class="tv-box">
+            <div class="tv-title">LIVE-ÜBERTRAGUNG</div>
+            ${tvLines}
+          </div>
+        </div>`;
+      }
+    }
+    app.innerHTML = html;
+  } else {
+    const rows = state.tableComp === "bl1" ? state.blTable : state.uclTable;
+    const isLive = state.tableComp === "bl1" ? state.blLive : state.uclLive;
+
+    let html = `<div class="table-tabs">
+      <button class="${state.tableComp==="bl1"?"active":""}" onclick="state.tableComp='bl1';render()">Bundesliga ${state.blLive?"🔴":""}</button>
+      <button class="${state.tableComp==="ucl"?"active":""}" onclick="state.tableComp='ucl';render()">Champions League ${(state.uclLive||state.hasActiveCl)?"🔴":""}</button>
+    </div>`;
+
+    if (isLive) {
+      html += `<div class="live-strip">● LIVE-TABELLE (Aktualisiert alle 30 Sek.)</div>`;
+    }
+
+    if (!rows.length) {
+      html += `<div class="loading">Aktuell keine Tabellendaten verfügbar.</div>`;
+    } else {
+      html += `<table>
+        <thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Tore</th><th>TD</th><th>Pkt</th></tr></thead>
+        <tbody>
+          ${rows.map((r, i) => {
+            const fcb = isBayern(r.teamName, r.teamInfoId);
+            return `<tr class="${fcb ? "fcb-row" : ""}">
+              <td>${i + 1}</td>
+              <td>${r.shortName || r.teamName}</td>
+              <td>${r.matches}</td>
+              <td>${r.goals}:${r.opponentGoals}</td>
+              <td>${r.goalDiff > 0 ? "+" + r.goalDiff : r.goalDiff}</td>
+              <td><strong>${r.points}</strong></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+    }
+    app.innerHTML = html;
+  }
+}
+
+loadAllData();
+setInterval(() => {
+  const isLive = state.blLive || state.uclLive || state.matches.some(m => m.isLive);
+  if (isLive) loadAllData();
+}, 30000);
+setInterval(loadAllData, 300000);
+</script>
+</body>
+</html>
+```
+
+---
+
+## Variante 2: Vollständiges Android-`.apk`-Projekt (für GitHub Actions)
+
+Wenn du auf **github.com** die fertige `.apk` direkt in der Cloud kompilieren lassen willst, lege diese **7 Dateien** mit genau diesen Pfaden im Repository an:
+
+#### 1. `settings.gradle.kts`
+```kotlin
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "FCBayernLiveTV"
+include(":app")
+```
+
+#### 2. `build.gradle.kts` (im Hauptordner)
+```kotlin
+plugins {
+    id("com.android.application") version "8.7.3" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+}
+```
+
+#### 3. `gradle.properties`
+```properties
+android.useAndroidX=true
+kotlin.code.style=official
+```
+
+#### 4. `app/build.gradle.kts`
+```kotlin
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "com.fcbayern.livetv"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.fcbayern.livetv"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+}
+```
+
+#### 5. `app/src/main/AndroidManifest.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:label="FCB Live &amp; TV"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+```
+
+#### 6. `app/src/main/java/com/fcbayern/livetv/MainActivity.kt`
+```kotlin
+package com.fcbayern.livetv
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val BayernRed = Color(0xFFDC052D)
+private val BayernDarkRed = Color(0xFFA6001E)
+private val BayernBlue = Color(0xFF0066B2)
+private val LiveGreen = Color(0xFF1B8A3D)
+private val SurfaceBg = Color(0xFFF6F7F9)
+
+enum class Competition(val shortcut: String, val label: String) {
+    BUNDESLIGA("bl1", "Bundesliga"),
+    CHAMPIONS_LEAGUE("ucl", "Champions League"),
+    DFB_POKAL("dfb", "DFB-Pokal")
+}
+
+enum class CountryFilter(val code: String, val label: String) {
+    ALL("ALL", "DACH (Alle)"),
+    DE("DE", "Deutschland"),
+    CH("CH", "Schweiz"),
+    AT("AT", "Österreich")
+}
+
+data class TvInfo(
+    val de: String,
+    val ch: String,
+    val at: String,
+    val note: String? = null
+)
+
+data class MatchItem(
+    val id: Int,
+    val competition: Competition,
+    val groupName: String,
+    val groupOrderId: Int,
+    val kickoffUtc: Instant,
+    val homeTeam: String,
+    val awayTeam: String,
+    val homeScore: Int?,
+    val awayScore: Int?,
+    val isFinished: Boolean,
+    val isLive: Boolean,
+    val tvInfo: TvInfo
+)
+
+data class TableRow(
+    val rank: Int,
+    val teamName: String,
+    val shortName: String,
+    val matches: Int,
+    val won: Int,
+    val draw: Int,
+    val lost: Int,
+    val goals: Int,
+    val opponentGoals: Int,
+    val goalDiff: Int,
+    val points: Int
+)
+
+data class AppDataState(
+    val matches: List<MatchItem> = emptyList(),
+    val bundesligaTable: List<TableRow> = emptyList(),
+    val clTable: List<TableRow> = emptyList(),
+    val isBundesligaLive: Boolean = false,
+    val isClLive: Boolean = false,
+    val hasActiveClMatch: Boolean = false,
+    val activeClMatch: MatchItem? = null,
+    val isLoading: Boolean = true,
+    val error: String? = null,
+    val lastUpdated: String = ""
+)
+
+object BroadcasterResolver {
+
+    fun resolve(
+        competition: Competition,
+        kickoffUtc: Instant,
+        groupName: String
+    ): TvInfo {
+        val local = kickoffUtc.atZone(ZoneId.of("Europe/Berlin"))
+        val day = local.dayOfWeek
+        val timeVal = local.hour * 60 + local.minute
+        val isFinal = groupName.contains("Finale", ignoreCase = true)
+
+        return when (competition) {
+            Competition.BUNDESLIGA -> {
+                when {
+                    day == DayOfWeek.SUNDAY -> TvInfo(
+                        de = "DAZN",
+                        ch = "DAZN",
+                        at = "DAZN",
+                        note = "Alle Sonntagsspiele exklusiv bei DAZN"
+                    )
+                    day == DayOfWeek.SATURDAY && timeVal in (15 * 60)..(16 * 60 + 30) -> TvInfo(
+                        de = "Einzelspiel: Sky Sport / WOW • Konferenz: DAZN",
+                        ch = "Einzelspiel: Sky Sport • Konferenz: DAZN",
+                        at = "Einzelspiel: Sky Sport Austria • Konferenz: DAZN"
+                    )
+                    else -> TvInfo(
+                        de = "Sky Sport / WOW (ggf. Sat.1 bei Eröffnung/Relegation)",
+                        ch = "Sky Sport (CH)",
+                        at = "Sky Sport Austria"
+                    )
+                }
+            }
+
+            Competition.CHAMPIONS_LEAGUE -> {
+                when {
+                    isFinal -> TvInfo(
+                        de = "DAZN, ZDF (Free-TV)",
+                        ch = "blue Sport, SRF zwei (Free-TV)",
+                        at = "Sky Sport Austria, ServusTV/ORF"
+                    )
+                    day == DayOfWeek.TUESDAY -> TvInfo(
+                        de = "DAZN oder Amazon Prime Video (Di-Topspiel)",
+                        ch = "blue Sport • SRF zwei (falls Free-TV-Pick)",
+                        at = "Sky Sport Austria • ServusTV/ORF (falls Pick)",
+                        note = "Amazon zeigt dienstags 1 Topspiel exklusiv, alle übrigen DAZN"
+                    )
+                    else -> TvInfo(
+                        de = "DAZN",
+                        ch = "blue Sport • SRF zwei (falls Free-TV-Pick)",
+                        at = "Sky Sport Austria oder Canal+ (Mi-Topspiel)",
+                        note = "In AT läuft 1 Mittwochsspiel exklusiv bei Canal+"
+                    )
+                }
+            }
+
+            Competition.DFB_POKAL -> {
+                TvInfo(
+                    de = "Sky Sport / RTL+ (Free-TV je nach Wahl: ARD/ZDF/RTL)",
+                    ch = "Sky Sport (CH) / RTL+ / OneFootball",
+                    at = "Sky Sport Austria / RTL+ (ARD/ZDF/RTL je nach Empfang)"
+                )
+            }
+        }
+    }
+}
+
+object OpenLigaRepository {
+
+    private const val BASE_URL = "https://api.openligadb.de"
+
+    fun currentSeasonStartYear(): Int {
+        val today = LocalDate.now()
+        return if (today.monthValue >= 7) today.year else today.year - 1
+    }
+
+    private fun httpGet(urlString: String): String {
+        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 12_000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "FCBayernLiveTVApp/1.0")
+        }
+        return try {
+            val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+            stream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun isBayern(teamName: String, teamId: Int): Boolean {
+        if (teamId == 40) return true
+        val lower = teamName.lowercase(Locale.GERMAN)
+        return lower.contains("bayern") && (lower.contains("münchen") || lower.contains("munich"))
+    }
+
+    private fun JSONObject.optStringCompat(vararg keys: String): String {
+        for (k in keys) if (has(k) && !isNull(k)) return optString(k, "")
+        return ""
+    }
+
+    private fun JSONObject.optIntCompat(vararg keys: String, default: Int = 0): Int {
+        for (k in keys) if (has(k) && !isNull(k)) return optInt(k, default)
+        return default
+    }
+
+    private fun JSONObject.optBooleanCompat(vararg keys: String, default: Boolean = false): Boolean {
+        for (k in keys) if (has(k) && !isNull(k)) return optBoolean(k, default)
+        return default
+    }
+
+    private fun parseMatches(
+        jsonText: String,
+        competition: Competition,
+        onlyBayern: Boolean = true
+    ): Pair<List<MatchItem>, Boolean> {
+        val arr = JSONArray(jsonText)
+        val now = Instant.now()
+        val result = mutableListOf<MatchItem>()
+        var anyCompetitionMatchLive = false
+
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            val team1Obj = obj.optJSONObject("team1") ?: obj.optJSONObject("Team1") ?: continue
+            val team2Obj = obj.optJSONObject("team2") ?: obj.optJSONObject("Team2") ?: continue
+
+            val t1Name = team1Obj.optStringCompat("teamName", "TeamName")
+            val t2Name = team2Obj.optStringCompat("teamName", "TeamName")
+            val t1Id = team1Obj.optIntCompat("teamId", "TeamId")
+            val t2Id = team2Obj.optIntCompat("teamId", "TeamId")
+
+            val isFinished = obj.optBooleanCompat("matchIsFinished", "MatchIsFinished")
+            val utcStr = obj.optStringCompat("matchDateTimeUTC", "MatchDateTimeUTC")
+            val kickoff = runCatching { Instant.parse(utcStr) }.getOrElse {
+                val localStr = obj.optStringCompat("matchDateTime", "MatchDateTime")
+                runCatching { ZonedDateTime.parse("${localStr}+01:00").toInstant() }.getOrElse { Instant.EPOCH }
+            }
+
+            val isLive = !isFinished &&
+                kickoff != Instant.EPOCH &&
+                !now.isBefore(kickoff) &&
+                now.isBefore(kickoff.plusSeconds(150 * 60))
+
+            if (isLive) anyCompetitionMatchLive = true
+
+            if (onlyBayern && !isBayern(t1Name, t1Id) && !isBayern(t2Name, t2Id)) continue
+
+            val groupObj = obj.optJSONObject("group") ?: obj.optJSONObject("Group")
+            val groupName = groupObj?.optStringCompat("groupName", "GroupName") ?: ""
+            val groupOrderId = groupObj?.optIntCompat("groupOrderID", "GroupOrderID") ?: 0
+
+            val resultsArr = obj.optJSONArray("matchResults") ?: obj.optJSONArray("MatchResults")
+            var score1: Int? = null
+            var score2: Int? = null
+            if (resultsArr != null && resultsArr.length() > 0) {
+                var chosen: JSONObject? = null
+                for (r in 0 until resultsArr.length()) {
+                    val resObj = resultsArr.getJSONObject(r)
+                    if (resObj.optIntCompat("resultTypeID", "ResultTypeID") == 2) {
+                        chosen = resObj
+                        break
+                    }
+                }
+                if (chosen == null) chosen = resultsArr.getJSONObject(resultsArr.length() - 1)
+                if (chosen != null) {
+                    score1 = chosen.optIntCompat("pointsTeam1", "PointsTeam1")
+                    score2 = chosen.optIntCompat("pointsTeam2", "PointsTeam2")
+                }
+            }
+
+            result.add(
+                MatchItem(
+                    id = obj.optIntCompat("matchID", "MatchID"),
+                    competition = competition,
+                    groupName = groupName,
+                    groupOrderId = groupOrderId,
+                    kickoffUtc = kickoff,
+                    homeTeam = t1Name,
+                    awayTeam = t2Name,
+                    homeScore = if (isFinished || isLive) score1 else null,
+                    awayScore = if (isFinished || isLive) score2 else null,
+                    isFinished = isFinished,
+                    isLive = isLive,
+                    tvInfo = BroadcasterResolver.resolve(competition, kickoff, groupName)
+                )
+            )
+        }
+        return Pair(result, anyCompetitionMatchLive)
+    }
+
+    private fun parseTable(jsonText: String): List<TableRow> {
+        val arr = JSONArray(jsonText)
+        val rows = mutableListOf<TableRow>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            val teamName = obj.optStringCompat("teamName", "TeamName")
+            val shortName = obj.optStringCompat("shortName", "ShortName").ifBlank { teamName }
+            rows.add(
+                TableRow(
+                    rank = i + 1,
+                    teamName = teamName,
+                    shortName = shortName,
+                    matches = obj.optIntCompat("matches", "Matches"),
+                    won = obj.optIntCompat("won", "Won"),
+                    draw = obj.optIntCompat("draw", "Draw"),
+                    lost = obj.optIntCompat("lost", "Lost"),
+                    goals = obj.optIntCompat("goals", "Goals"),
+                    opponentGoals = obj.optIntCompat("opponentGoals", "OpponentGoals"),
+                    goalDiff = obj.optIntCompat("goalDiff", "GoalDiff"),
+                    points = obj.optIntCompat("points", "Points")
+                )
+            )
+        }
+        return rows
+    }
+
+    suspend fun loadAll(): AppDataState = withContext(Dispatchers.IO) {
+        val season = currentSeasonStartYear()
+        val now = Instant.now()
+
+        val blJson = httpGet("$BASE_URL/getmatchdata/${Competition.BUNDESLIGA.shortcut}/$season")
+        val uclJson = runCatching { httpGet("$BASE_URL/getmatchdata/${Competition.CHAMPIONS_LEAGUE.shortcut}/$season") }.getOrElse { "[]" }
+        val dfbJson = runCatching { httpGet("$BASE_URL/getmatchdata/${Competition.DFB_POKAL.shortcut}/$season") }.getOrElse { "[]" }
+
+        val (blMatches, blLive) = parseMatches(blJson, Competition.BUNDESLIGA, onlyBayern = true)
+        val (uclMatches, uclLive) = parseMatches(uclJson, Competition.CHAMPIONS_LEAGUE, onlyBayern = true)
+        val (dfbMatches, _) = parseMatches(dfbJson, Competition.DFB_POKAL, onlyBayern = true)
+
+        val allMatches = (blMatches + uclMatches + dfbMatches).sortedBy { it.kickoffUtc }
+
+        val blTable = runCatching { parseTable(httpGet("$BASE_URL/getbltable/${Competition.BUNDESLIGA.shortcut}/$season")) }.getOrElse { emptyList() }
+        val clTable = runCatching { parseTable(httpGet("$BASE_URL/getbltable/${Competition.CHAMPIONS_LEAGUE.shortcut}/$season")) }.getOrElse { emptyList() }
+
+        val activeClMatch = uclMatches.firstOrNull { match ->
+            val diffHours = Duration.between(now, match.kickoffUtc).toHours()
+            match.isLive || diffHours in -24..48
+        }
+
+        val timeText = ZonedDateTime.now(ZoneId.of("Europe/Berlin")).format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+
+        AppDataState(
+            matches = allMatches,
+            bundesligaTable = blTable,
+            clTable = clTable,
+            isBundesligaLive = blLive,
+            isClLive = uclLive,
+            hasActiveClMatch = activeClMatch != null || uclLive,
+            activeClMatch = activeClMatch,
+            isLoading = false,
+            error = null,
+            lastUpdated = timeText
+        )
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(
+                colorScheme = lightColorScheme(
+                    primary = BayernRed,
+                    secondary = BayernBlue,
+                    background = SurfaceBg
+                )
+            ) {
+                FcBayernApp()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FcBayernApp() {
+    var state by remember { mutableStateOf(AppDataState()) }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedCountry by remember { mutableStateOf(CountryFilter.ALL) }
+    var selectedCompFilter by remember { mutableStateOf<Competition?>(null) }
+    var selectedTableComp by remember { mutableStateOf(Competition.BUNDESLIGA) }
+    var showPastMatches by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+
+    suspend fun refresh() {
+        runCatching { OpenLigaRepository.loadAll() }
+            .onSuccess { state = it }
+            .onFailure { ex ->
+                state = state.copy(
+                    isLoading = false,
+                    error = "Fehler beim Laden der Live-Daten: ${ex.localizedMessage ?: "Netzwerkfehler"}"
+                )
+            }
+    }
+
+    LaunchedEffect(Unit) {
+        refresh()
+        while (true) {
+            val intervalMs = if (state.isBundesligaLive || state.isClLive || state.matches.any { it.isLive }) 30_000L else 300_000L
+            delay(intervalMs)
+            refresh()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BayernRed,
+                    titleContentColor = Color.White,
+                    actionIconContentColor = Color.White
+                ),
+                title = {
+                    Column {
+                        Text("FC Bayern München • Live & TV", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        if (state.lastUpdated.isNotEmpty()) {
+                            Text(
+                                text = "Stand: ${state.lastUpdated} Uhr" +
+                                    if (state.isBundesligaLive || state.isClLive) " • LIVE-MODUS" else "",
+                                fontSize = 11.sp,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        state = state.copy(isLoading = true)
+                        scope.launch { refresh() }
+                    }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Aktualisieren")
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            NavigationBar(containerColor = Color.White) {
+                NavigationBarItem(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    icon = { Text("⚽", fontSize = 18.sp) },
+                    label = { Text("Spiele & TV") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    icon = { Text("📊", fontSize = 18.sp) },
+                    label = { Text("Live-Tabellen") }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(SurfaceBg)
+                .padding(innerPadding)
+        ) {
+            when {
+                state.isLoading && state.matches.isEmpty() -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = BayernRed)
+                }
+                state.error != null && state.matches.isEmpty() -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(state.error!!, color = Color.Red)
+                        Spacer(Modifier.height(12.dp))
+                        Button(onClick = {
+                            state = state.copy(isLoading = true, error = null)
+                            scope.launch { refresh() }
+                        }) { Text("Erneut versuchen") }
+                    }
+                }
+                selectedTab == 0 -> {
+                    MatchesScreen(
+                        state = state,
+                        countryFilter = selectedCountry,
+                        onCountryChange = { selectedCountry = it },
+                        compFilter = selectedCompFilter,
+                        onCompFilterChange = { selectedCompFilter = it },
+                        showPastMatches = showPastMatches,
+                        onTogglePast = { showPastMatches = it },
+                        onOpenClTable = {
+                            selectedTableComp = Competition.CHAMPIONS_LEAGUE
+                            selectedTab = 1
+                        }
+                    )
+                }
+                else -> {
+                    TablesScreen(
+                        state = state,
+                        selectedTableComp = selectedTableComp,
+                        onSelectTableComp = { selectedTableComp = it }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MatchesScreen(
+    state: AppDataState,
+    countryFilter: CountryFilter,
+    onCountryChange: (CountryFilter) -> Unit,
+    compFilter: Competition?,
+    onCompFilterChange: (Competition?) -> Unit,
+    showPastMatches: Boolean,
+    onTogglePast: (Boolean) -> Unit,
+    onOpenClTable: () -> Unit
+) {
+    val filteredMatches = remember(state.matches, compFilter, showPastMatches) {
+        state.matches.filter { m ->
+            val compOk = compFilter == null || m.competition == compFilter
+            val timeOk = if (showPastMatches) true else (!m.isFinished || m.isLive)
+            compOk && timeOk
+        }
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        if (state.hasActiveClMatch && state.clTable.isNotEmpty()) {
+            item { ActiveClBannerCard(state = state, onOpenFullTable = onOpenClTable) }
+        }
+
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Text("TV-Sender Region", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+                    Spacer(Modifier.height(6.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CountryFilter.entries.forEach { cf ->
+                            FilterChip(
+                                selected = countryFilter == cf,
+                                onClick = { onCountryChange(cf) },
+                                label = { Text(if (cf == CountryFilter.ALL) "Alle" else cf.code, fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = compFilter == null, onClick = { onCompFilterChange(null) }, label = { Text("Alle", fontSize = 11.sp) })
+                        FilterChip(selected = compFilter == Competition.BUNDESLIGA, onClick = { onCompFilterChange(Competition.BUNDESLIGA) }, label = { Text("BuLi", fontSize = 11.sp) })
+                        FilterChip(selected = compFilter == Competition.CHAMPIONS_LEAGUE, onClick = { onCompFilterChange(Competition.CHAMPIONS_LEAGUE) }, label = { Text("UCL", fontSize = 11.sp) })
+                        FilterChip(selected = compFilter == Competition.DFB_POKAL, onClick = { onCompFilterChange(Competition.DFB_POKAL) }, label = { Text("Pokal", fontSize = 11.sp) })
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Auch beendete Spiele anzeigen", fontSize = 13.sp)
+                        Switch(checked = showPastMatches, onCheckedChange = onTogglePast)
+                    }
+                }
+            }
+        }
+
+        if (filteredMatches.isEmpty()) {
+            item {
+                Text(
+                    text = "Keine anstehenden Spiele gefunden. Aktiviere ggf. beendete Spiele.",
+                    modifier = Modifier.padding(16.dp),
+                    color = Color.Gray
+                )
+            }
+        }
+
+        items(filteredMatches, key = { "${it.competition.shortcut}-${it.id}" }) { match ->
+            MatchCard(match = match, countryFilter = countryFilter)
+        }
+    }
+}
+
+@Composable
+fun ActiveClBannerCard(state: AppDataState, onOpenFullTable: () -> Unit) {
+    val bayernRow = state.clTable.firstOrNull { it.teamName.contains("Bayern", ignoreCase = true) }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1E40)),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = if (state.isClLive || state.activeClMatch?.isLive == true)
+                        "🔴 LIVE: Champions-League-Pflichtspiel"
+                    else
+                        "⭐ Champions-League-Spieltag aktiv",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+                TextButton(onClick = onOpenFullTable) {
+                    Text("Zur Tabelle →", color = Color(0xFF7EC8FF), fontWeight = FontWeight.Bold)
+                }
+            }
+            if (bayernRow != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Aktueller CL-Stand FC Bayern: Platz ${bayernRow.rank} • " +
+                        "${bayernRow.points} Pkt (${bayernRow.matches} Sp., TD ${if (bayernRow.goalDiff >= 0) "+" else ""}${bayernRow.goalDiff})",
+                    color = Color.White.copy(alpha = 0.92f),
+                    fontSize = 13.sp
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            state.clTable.take(4).forEach { row ->
+                val isFcb = row.teamName.contains("Bayern", ignoreCase = true)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "${row.rank}. ${row.shortName}",
+                        color = if (isFcb) Color(0xFFFFD54F) else Color.White.copy(alpha = 0.85f),
+                        fontWeight = if (isFcb) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 12.sp
+                    )
+                    Text("${row.points} Pkt (${row.goals}:${row.opponentGoals})", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MatchCard(match: MatchItem, countryFilter: CountryFilter) {
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, dd.MM.yyyy • HH:mm 'Uhr'", Locale.GERMAN) }
+    val localTimeStr = remember(match.kickoffUtc) {
+        if (match.kickoffUtc == Instant.EPOCH) "Termin offen"
+        else match.kickoffUtc.atZone(ZoneId.of("Europe/Berlin")).format(dateFormatter)
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = when (match.competition) {
+                        Competition.BUNDESLIGA -> BayernRed.copy(alpha = 0.12f)
+                        Competition.CHAMPIONS_LEAGUE -> BayernBlue.copy(alpha = 0.12f)
+                        Competition.DFB_POKAL -> Color(0xFF2E7D32).copy(alpha = 0.12f)
+                    },
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = "${match.competition.label} • ${match.groupName}",
+                        color = when (match.competition) {
+                            Competition.BUNDESLIGA -> BayernDarkRed
+                            Competition.CHAMPIONS_LEAGUE -> BayernBlue
+                            Competition.DFB_POKAL -> Color(0xFF1B5E20)
+                        },
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                if (match.isLive) {
+                    Surface(color = LiveGreen, shape = RoundedCornerShape(6.dp)) {
+                        Text("LIVE", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                    }
+                } else if (match.isFinished) {
+                    Text("Beendet", fontSize = 11.sp, color = Color.Gray)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(localTimeStr, fontSize = 12.sp, color = Color.Gray)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    val homeIsFcb = match.homeTeam.contains("Bayern", ignoreCase = true)
+                    val awayIsFcb = match.awayTeam.contains("Bayern", ignoreCase = true)
+                    Text(match.homeTeam, fontWeight = if (homeIsFcb) FontWeight.Bold else FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(2.dp))
+                    Text(match.awayTeam, fontWeight = if (awayIsFcb) FontWeight.Bold else FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (match.homeScore != null && match.awayScore != null) {
+                    Surface(color = if (match.isLive) LiveGreen.copy(alpha = 0.14f) else Color(0xFFF0F2F5), shape = RoundedCornerShape(8.dp)) {
+                        Text(
+                            text = "${match.homeScore} : ${match.awayScore}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            color = if (match.isLive) LiveGreen else Color.Black,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                } else {
+                    Text("vs.", color = Color.Gray, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color(0xFFEEEEEE))
+            Text("Live-Übertragung:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+            Spacer(Modifier.height(4.dp))
+            if (countryFilter == CountryFilter.ALL || countryFilter == CountryFilter.DE) TvLine("🇩🇪 DE", match.tvInfo.de)
+            if (countryFilter == CountryFilter.ALL || countryFilter == CountryFilter.CH) TvLine("🇨🇭 CH", match.tvInfo.ch)
+            if (countryFilter == CountryFilter.ALL || countryFilter == CountryFilter.AT) TvLine("🇦🇹 AT", match.tvInfo.at)
+            match.tvInfo.note?.let {
+                Spacer(Modifier.height(4.dp))
+                Text("ℹ️ $it", fontSize = 11.sp, color = Color.Gray)
+            }
+        }
+    }
+}
+
+@Composable
+fun TvLine(flag: String, text: String) {
+    Row(modifier = Modifier.padding(vertical = 1.dp)) {
+        Text("$flag: ", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(62.dp))
+        Text(text, fontSize = 12.sp, color = Color(0xFF222222))
+    }
+}
+
+@Composable
+fun TablesScreen(
+    state: AppDataState,
+    selectedTableComp: Competition,
+    onSelectTableComp: (Competition) -> Unit
+) {
+    val rows = if (selectedTableComp == Competition.BUNDESLIGA) state.bundesligaTable else state.clTable
+    val isLive = if (selectedTableComp == Competition.BUNDESLIGA) state.isBundesligaLive else state.isClLive
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        TabRow(
+            selectedTabIndex = if (selectedTableComp == Competition.BUNDESLIGA) 0 else 1,
+            containerColor = Color.White,
+            contentColor = BayernRed
+        ) {
+            Tab(
+                selected = selectedTableComp == Competition.BUNDESLIGA,
+                onClick = { onSelectTableComp(Competition.BUNDESLIGA) },
+                text = { Text("Bundesliga" + if (state.isBundesligaLive) " 🔴" else "", fontWeight = FontWeight.Bold) }
+            )
+            Tab(
+                selected = selectedTableComp == Competition.CHAMPIONS_LEAGUE,
+                onClick = { onSelectTableComp(Competition.CHAMPIONS_LEAGUE) },
+                text = { Text("Champions League" + if (state.isClLive || state.hasActiveClMatch) " 🔴" else "", fontWeight = FontWeight.Bold) }
+            )
+        }
+
+        if (isLive) {
+            Box(modifier = Modifier.fillMaxWidth().background(LiveGreen).padding(vertical = 5.dp, horizontal = 12.dp)) {
+                Text("● LIVE-TABELLE (Aktualisiert automatisch alle 30 Sek.)", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().background(Color(0xFFE9ECEF)).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("#", modifier = Modifier.width(28.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Verein", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Sp", modifier = Modifier.width(30.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Tore", modifier = Modifier.width(46.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("TD", modifier = Modifier.width(34.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Pkt", modifier = Modifier.width(34.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        }
+
+        if (rows.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Aktuell keine Tabellendaten verfügbar.", color = Color.Gray)
+            }
+        } else {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(rows, key = { "${selectedTableComp.shortcut}-${it.rank}-${it.teamName}" }) { row ->
+                    val isBayern = row.teamName.contains("Bayern", ignoreCase = true)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (isBayern) BayernRed.copy(alpha = 0.12f) else Color.White)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("${row.rank}", modifier = Modifier.width(28.dp), fontWeight = if (isBayern) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp)
+                        Text(
+                            text = row.shortName,
+                            modifier = Modifier.weight(1f),
+                            fontWeight = if (isBayern) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isBayern) BayernDarkRed else Color.Black,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text("${row.matches}", modifier = Modifier.width(30.dp), fontSize = 12.sp)
+                        Text("${row.goals}:${row.opponentGoals}", modifier = Modifier.width(46.dp), fontSize = 12.sp)
+                        Text(if (row.goalDiff > 0) "+${row.goalDiff}" else "${row.goalDiff}", modifier = Modifier.width(34.dp), fontSize = 12.sp)
+                        Text("${row.points}", modifier = Modifier.width(34.dp), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    HorizontalDivider(color = Color(0xFFEEEEEE))
+                }
+            }
+        }
+    }
+}
+```
+
+#### 7. `.github/workflows/build.yml` *(baut automatisch die `.apk` ohne `gradlew`-Datei)*
+```yaml
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build Debug APK
+        run: gradle assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FCB-Live-TV-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+```
